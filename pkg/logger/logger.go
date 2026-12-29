@@ -189,7 +189,10 @@ func (w *HTTPWriter) flushTimer() {
 	for {
 		select {
 		case <-ticker.C:
-			if time.Since(w.lastFlushTime) >= w.FlushInterval {
+			w.mu.Lock()
+			due := time.Since(w.lastFlushTime) >= w.FlushInterval
+			w.mu.Unlock()
+			if due {
 				w.flush()
 			}
 		case <-w.done:
